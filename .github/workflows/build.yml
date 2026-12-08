@@ -1,0 +1,22 @@
+name: Build UltraCore
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Unzip sources
+        run: |
+          unzip -q -o src.zip
+          if [ -d UltraCore/src ]; then mv UltraCore/src ./src; fi
+          if [ ! -d src ]; then mkdir src && mv main src/; fi
+          find src -type f | head -30
+      - run: mvn -B package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UltraCore-jar
+          path: target/UltraCore.jar
